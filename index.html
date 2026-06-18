@@ -1,0 +1,2379 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>営業AIレシピブック — 毎日の営業をもっとラクに、もっと賢く。</title>
+<style>
+/* ============================================
+   TOKENS
+============================================ */
+:root {
+  --bg:         #FFFDF9;
+  --bg-soft:    #FAF7F2;
+  --bg-card:    #FFFFFF;
+  --bg-chip:    #F2EDE3;
+  --border:     #E8E2D5;
+  --border-strong: #D8CFBE;
+  --orange:     #F97316;
+  --orange-soft:#FDEBD9;
+  --orange-glow:#FFF3E8;
+  --ink:        #1A1510;
+  --ink-mid:    #5C4F3D;
+  --ink-light:  #9C8E7C;
+  --green:      #16A34A;
+  --green-soft: #DCFCE7;
+
+  --font-display: Georgia, 'Times New Roman', serif;
+  --font-body: -apple-system, BlinkMacSystemFont, 'Hiragino Sans', 'Yu Gothic UI', sans-serif;
+  --font-mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+
+  --r-sm: 10px;
+  --r-md: 16px;
+  --r-lg: 24px;
+
+  --shadow-1: 0 2px 12px rgba(26,21,16,0.05), 0 1px 3px rgba(26,21,16,0.04);
+  --shadow-2: 0 12px 36px rgba(26,21,16,0.10), 0 4px 12px rgba(26,21,16,0.06);
+  --shadow-3: 0 24px 60px rgba(26,21,16,0.18);
+}
+
+/* ============================================
+   RESET
+============================================ */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: var(--font-body);
+  background: var(--bg);
+  color: var(--ink);
+  line-height: 1.7;
+  -webkit-font-smoothing: antialiased;
+  transition: background 0.3s ease, color 0.3s ease;
+  overflow-x: hidden;
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+button { font-family: inherit; }
+
+/* ============================================
+   NAVBAR
+============================================ */
+.nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 80;
+  height: 64px;
+  padding: 0 32px;
+  display: flex; align-items: center; justify-content: space-between;
+  background: rgba(255,253,249,0.78);
+  backdrop-filter: blur(20px) saturate(160%);
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
+  border-bottom: 1px solid transparent;
+  transition: all 0.3s ease;
+}
+.nav.scrolled { border-bottom-color: var(--border); }
+
+.brand {
+  display: flex; align-items: center; gap: 10px;
+  text-decoration: none; color: var(--ink);
+}
+.brand-mark {
+  width: 36px; height: 36px;
+  background: var(--orange-soft);
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 19px;
+}
+.brand-name {
+  font-family: var(--font-display);
+  font-size: 17px;
+  letter-spacing: -0.01em;
+}
+.brand-name b { color: var(--orange); font-weight: normal; }
+
+.nav-actions {
+  display: flex; align-items: center; gap: 6px;
+}
+.icon-btn {
+  width: 38px; height: 38px;
+  background: none; border: none; cursor: pointer;
+  border-radius: 10px;
+  color: var(--ink-mid);
+  display: inline-flex; align-items: center; justify-content: center;
+  transition: all 0.2s ease;
+  position: relative;
+  font-size: 17px;
+}
+.icon-btn:hover { background: var(--bg-chip); color: var(--ink); }
+.fav-badge {
+  position: absolute; top: 4px; right: 4px;
+  min-width: 16px; height: 16px; padding: 0 4px;
+  background: var(--orange); color: white;
+  font-size: 10px; font-weight: 600;
+  border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  border: 2px solid var(--bg);
+  transform: scale(0); transition: transform 0.25s cubic-bezier(0.34,1.56,0.64,1);
+}
+.fav-badge.active { transform: scale(1); }
+
+/* ============================================
+   HERO
+============================================ */
+.hero {
+  padding: 120px 24px 56px;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+.hero::before {
+  content: ''; position: absolute; inset: 0;
+  background:
+    radial-gradient(ellipse 70% 50% at 50% 0%, rgba(249,115,22,0.08), transparent 70%),
+    radial-gradient(ellipse 80% 50% at 30% 80%, rgba(249,115,22,0.04), transparent 60%);
+  pointer-events: none; z-index: 0;
+}
+.hero-inner { position: relative; z-index: 1; max-width: 880px; margin: 0 auto; }
+
+.hero-eyebrow {
+  display: inline-block;
+  font-size: 12px; font-weight: 600;
+  letter-spacing: 0.14em; text-transform: uppercase;
+  color: var(--orange);
+  background: var(--orange-soft);
+  padding: 6px 16px;
+  border-radius: 100px;
+  margin-bottom: 28px;
+  opacity: 0; animation: fadeUp .8s ease .1s forwards;
+}
+
+.hero-title {
+  font-family: var(--font-display);
+  font-size: clamp(40px, 7vw, 76px);
+  font-weight: normal;
+  line-height: 1.08; letter-spacing: -0.03em;
+  margin-bottom: 18px;
+  opacity: 0; animation: fadeUp .9s ease .25s forwards;
+}
+.hero-title .emoji {
+  display: inline-block;
+  animation: tilt 4s ease-in-out 1.5s infinite;
+  transform-origin: 70% 80%;
+}
+@keyframes tilt {
+  0%,100% { transform: rotate(0); }
+  50% { transform: rotate(8deg); }
+}
+.hero-title .accent { color: var(--orange); }
+
+.hero-sub {
+  font-size: clamp(15px, 2vw, 19px);
+  color: var(--ink-mid);
+  margin-bottom: 44px;
+  opacity: 0; animation: fadeUp .9s ease .4s forwards;
+}
+
+/* Search */
+.search-wrap {
+  position: relative; max-width: 560px; margin: 0 auto 36px;
+  opacity: 0; animation: fadeUp .9s ease .55s forwards;
+}
+.search-input {
+  width: 100%;
+  padding: 18px 22px 18px 54px;
+  font-size: 16px;
+  font-family: var(--font-body);
+  color: var(--ink);
+  background: var(--bg-card);
+  border: 1.5px solid var(--border);
+  border-radius: 16px;
+  box-shadow: var(--shadow-1);
+  transition: all 0.25s ease;
+  outline: none;
+}
+.search-input::placeholder { color: var(--ink-light); }
+.search-input:focus {
+  border-color: var(--orange);
+  box-shadow: 0 0 0 4px var(--orange-soft), var(--shadow-2);
+}
+.search-icon {
+  position: absolute; left: 22px; top: 50%; transform: translateY(-50%);
+  font-size: 18px; color: var(--ink-light); pointer-events: none;
+}
+.search-clear {
+  position: absolute; right: 14px; top: 50%; transform: translateY(-50%);
+  width: 28px; height: 28px; border-radius: 50%;
+  background: var(--bg-chip); border: none; cursor: pointer;
+  color: var(--ink-mid); font-size: 13px;
+  display: none; align-items: center; justify-content: center;
+  transition: all 0.2s;
+}
+.search-clear.show { display: inline-flex; }
+.search-clear:hover { background: var(--ink); color: white; }
+
+/* Category chips */
+.category-row {
+  display: flex; flex-wrap: wrap; gap: 8px;
+  justify-content: center;
+  max-width: 760px; margin: 0 auto;
+  opacity: 0; animation: fadeUp .9s ease .7s forwards;
+}
+.chip {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 10px 16px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 100px;
+  font-size: 13px; font-weight: 500;
+  color: var(--ink-mid);
+  cursor: pointer;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+}
+.chip:hover { border-color: var(--ink-mid); color: var(--ink); transform: translateY(-1px); }
+.chip.active {
+  background: var(--ink); border-color: var(--ink); color: var(--bg);
+}
+.chip-count {
+  font-size: 11px; opacity: 0.6;
+  padding-left: 4px;
+}
+
+/* ============================================
+   FEATURED RECIPES
+============================================ */
+.section {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 80px 24px;
+}
+
+.section-head {
+  display: flex; align-items: flex-end; justify-content: space-between;
+  margin-bottom: 36px; gap: 24px; flex-wrap: wrap;
+}
+.section-title-block .eyebrow {
+  font-size: 12px; font-weight: 600;
+  letter-spacing: 0.14em; text-transform: uppercase;
+  color: var(--orange); margin-bottom: 8px; display: block;
+}
+.section-title {
+  font-family: var(--font-display);
+  font-size: clamp(26px, 3.5vw, 38px);
+  font-weight: normal;
+  letter-spacing: -0.025em;
+  line-height: 1.2;
+}
+.section-meta {
+  font-size: 13px; color: var(--ink-light);
+}
+
+/* Featured grid - first item is large */
+.featured-grid {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr 1fr;
+  gap: 16px;
+}
+
+.featured-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  padding: 32px;
+  cursor: pointer;
+  position: relative; overflow: hidden;
+  transition: all 0.35s cubic-bezier(0.34,1.56,0.64,1);
+  display: flex; flex-direction: column;
+  text-align: left;
+  min-height: 220px;
+}
+.featured-card.big { grid-row: span 2; min-height: 456px; padding: 40px; }
+.featured-card::after {
+  content: '';
+  position: absolute;
+  top: 0; right: 0;
+  width: 180px; height: 180px;
+  background: radial-gradient(circle, var(--orange-glow), transparent 70%);
+  opacity: 0; transition: opacity 0.4s ease;
+  pointer-events: none;
+}
+.featured-card:hover {
+  transform: translateY(-6px);
+  border-color: var(--orange);
+  box-shadow: var(--shadow-2);
+}
+.featured-card:hover::after { opacity: 1; }
+
+.featured-rank {
+  font-family: var(--font-display);
+  font-size: 14px; color: var(--orange);
+  letter-spacing: 0.08em;
+  margin-bottom: 12px;
+}
+.featured-card.big .featured-rank { font-size: 16px; }
+
+.featured-emoji {
+  font-size: 36px; line-height: 1; margin-bottom: 20px;
+  transition: transform 0.3s cubic-bezier(0.34,1.56,0.64,1);
+}
+.featured-card.big .featured-emoji { font-size: 56px; margin-bottom: 28px; }
+.featured-card:hover .featured-emoji { transform: scale(1.1) rotate(-5deg); }
+
+.featured-title {
+  font-family: var(--font-display);
+  font-size: 22px; line-height: 1.3;
+  letter-spacing: -0.015em;
+  margin-bottom: 10px;
+  font-weight: normal;
+}
+.featured-card.big .featured-title { font-size: 30px; margin-bottom: 14px; }
+
+.featured-desc {
+  font-size: 13px;
+  color: var(--ink-mid);
+  line-height: 1.7;
+  margin-bottom: auto;
+}
+.featured-card.big .featured-desc { font-size: 15px; }
+
+.featured-meta {
+  display: flex; align-items: center; gap: 14px;
+  font-size: 12px; color: var(--ink-light);
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+}
+.featured-meta b { color: var(--ink-mid); font-weight: 500; }
+.featured-meta .views { margin-left: auto; }
+
+/* ============================================
+   RECIPE GRID
+============================================ */
+.toolbar {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 16px; flex-wrap: wrap;
+  margin-bottom: 24px;
+}
+.toolbar-left { font-size: 14px; color: var(--ink-mid); }
+.toolbar-left b { color: var(--ink); }
+.toolbar-right {
+  display: flex; align-items: center; gap: 10px;
+  font-size: 13px; color: var(--ink-mid);
+}
+.sort-btn {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 8px 14px;
+  font-size: 13px;
+  color: var(--ink-mid);
+  cursor: pointer;
+  transition: all 0.2s;
+  font-family: var(--font-body);
+}
+.sort-btn:hover, .sort-btn.active {
+  border-color: var(--ink);
+  color: var(--ink);
+}
+.sort-btn.active {
+  background: var(--bg-chip);
+}
+
+.recipe-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 16px;
+}
+
+.recipe-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  padding: 24px;
+  cursor: pointer;
+  position: relative;
+  transition: all 0.25s ease;
+  display: flex; flex-direction: column;
+  text-align: left;
+  min-height: 240px;
+}
+.recipe-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--orange);
+  box-shadow: var(--shadow-2);
+}
+
+.recipe-top {
+  display: flex; justify-content: space-between; align-items: flex-start;
+  margin-bottom: 14px;
+}
+.recipe-number {
+  font-family: var(--font-display);
+  font-size: 13px; color: var(--ink-light);
+  letter-spacing: 0.05em;
+}
+.fav-toggle {
+  background: none; border: none; cursor: pointer;
+  font-size: 18px; padding: 0;
+  color: var(--ink-light);
+  transition: all 0.25s cubic-bezier(0.34,1.56,0.64,1);
+  line-height: 1;
+}
+.fav-toggle:hover { transform: scale(1.2); }
+.fav-toggle.on {
+  color: var(--orange);
+  animation: heartPop 0.4s cubic-bezier(0.34,1.56,0.64,1);
+}
+@keyframes heartPop {
+  0% { transform: scale(0.8); }
+  50% { transform: scale(1.35); }
+  100% { transform: scale(1); }
+}
+
+.recipe-emoji {
+  font-size: 28px; line-height: 1; margin-bottom: 12px;
+}
+
+.recipe-title {
+  font-family: var(--font-display);
+  font-size: 18px;
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+  font-weight: normal;
+  margin-bottom: 8px;
+  color: var(--ink);
+}
+
+.recipe-desc {
+  font-size: 13px; color: var(--ink-mid);
+  line-height: 1.6;
+  margin-bottom: auto;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.recipe-tags {
+  display: flex; gap: 6px; flex-wrap: wrap;
+  margin: 14px 0 12px;
+}
+.tag {
+  font-size: 11px;
+  padding: 3px 9px;
+  background: var(--bg-chip);
+  color: var(--ink-mid);
+  border-radius: 100px;
+  font-weight: 500;
+}
+.tag.cat { background: var(--orange-soft); color: var(--orange); }
+
+.recipe-bottom {
+  display: flex; align-items: center; justify-content: space-between;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+  font-size: 12px;
+  color: var(--ink-light);
+}
+.recipe-bottom .stars { color: var(--orange); letter-spacing: 1px; }
+.recipe-bottom .time { display: inline-flex; align-items: center; gap: 4px; }
+
+/* Empty state */
+.empty {
+  grid-column: 1/-1;
+  text-align: center;
+  padding: 80px 20px;
+  color: var(--ink-light);
+}
+.empty-emoji { font-size: 48px; margin-bottom: 16px; }
+.empty-title {
+  font-family: var(--font-display);
+  font-size: 22px; color: var(--ink-mid);
+  margin-bottom: 6px;
+}
+
+/* ============================================
+   MODAL
+============================================ */
+.modal-overlay {
+  position: fixed; inset: 0; z-index: 200;
+  background: rgba(26,21,16,0.55);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  display: flex; align-items: center; justify-content: center;
+  padding: 24px;
+  opacity: 0; pointer-events: none;
+  transition: opacity 0.3s ease;
+}
+.modal-overlay.open { opacity: 1; pointer-events: auto; }
+
+.modal {
+  background: var(--bg);
+  border-radius: var(--r-lg);
+  max-width: 720px; width: 100%;
+  max-height: 92vh; overflow-y: auto;
+  box-shadow: var(--shadow-3);
+  transform: scale(0.96) translateY(20px);
+  transition: transform 0.4s cubic-bezier(0.34,1.56,0.64,1);
+  border: 1px solid var(--border);
+}
+.modal-overlay.open .modal { transform: scale(1) translateY(0); }
+
+.modal-header {
+  position: sticky; top: 0; z-index: 5;
+  padding: 24px 32px 20px;
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: flex-start; gap: 16px;
+}
+.modal-emoji {
+  font-size: 40px; line-height: 1; flex-shrink: 0;
+}
+.modal-title-block { flex: 1; min-width: 0; }
+.modal-number {
+  font-family: var(--font-display);
+  font-size: 13px; color: var(--orange);
+  letter-spacing: 0.08em;
+  margin-bottom: 4px;
+}
+.modal-title {
+  font-family: var(--font-display);
+  font-size: 26px; line-height: 1.25;
+  letter-spacing: -0.02em;
+  font-weight: normal;
+}
+.modal-close {
+  width: 36px; height: 36px;
+  border-radius: 50%;
+  background: var(--bg-chip);
+  border: none; cursor: pointer;
+  color: var(--ink-mid);
+  font-size: 16px;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+  transition: all 0.2s;
+}
+.modal-close:hover { background: var(--ink); color: var(--bg); transform: rotate(90deg); }
+
+.modal-meta {
+  display: flex; flex-wrap: wrap; gap: 8px;
+  padding: 16px 32px;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg-soft);
+}
+.modal-meta-item {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: 12px;
+  color: var(--ink-mid);
+  background: var(--bg-card);
+  padding: 6px 12px;
+  border-radius: 100px;
+  border: 1px solid var(--border);
+}
+.modal-meta-item b { color: var(--ink); font-weight: 500; }
+
+.modal-body { padding: 28px 32px 32px; }
+
+.block { margin-bottom: 24px; }
+.block:last-child { margin-bottom: 0; }
+.block-label {
+  display: flex; align-items: center; gap: 8px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-mid);
+  margin-bottom: 10px;
+}
+.block-label::before {
+  content: ''; display: block;
+  width: 4px; height: 14px;
+  background: var(--orange);
+  border-radius: 2px;
+}
+.block-body { font-size: 14px; line-height: 1.75; color: var(--ink); }
+.block-body ul { list-style: none; padding: 0; }
+.block-body li {
+  position: relative; padding-left: 18px;
+  margin-bottom: 4px;
+}
+.block-body li::before {
+  content: '•'; position: absolute; left: 4px;
+  color: var(--orange);
+}
+
+/* Prompt code block */
+.prompt-block {
+  background: var(--ink);
+  border-radius: var(--r-md);
+  padding: 20px 22px 18px;
+  position: relative;
+  margin-top: 4px;
+}
+.prompt-code {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 1.75;
+  color: #F5EFE3;
+  white-space: pre-wrap;
+  word-break: break-word;
+  padding-right: 90px;
+}
+.prompt-code .var {
+  color: #FDBA74;
+  background: rgba(249,115,22,0.12);
+  padding: 1px 4px;
+  border-radius: 3px;
+}
+.copy-btn {
+  position: absolute; top: 14px; right: 14px;
+  background: rgba(255,255,255,0.08);
+  border: 1px solid rgba(255,255,255,0.12);
+  color: #F5EFE3;
+  padding: 6px 14px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 12px; font-weight: 500;
+  font-family: var(--font-body);
+  display: inline-flex; align-items: center; gap: 6px;
+  transition: all 0.2s ease;
+}
+.copy-btn:hover { background: var(--orange); border-color: var(--orange); }
+.copy-btn.copied { background: var(--green); border-color: var(--green); }
+
+.example-box {
+  background: var(--bg-soft);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--orange);
+  border-radius: var(--r-sm);
+  padding: 14px 18px;
+  font-size: 13px;
+  line-height: 1.75;
+  color: var(--ink-mid);
+}
+.example-box + .example-box { margin-top: 8px; }
+.example-box.output {
+  border-left-color: var(--green);
+  background: var(--bg-card);
+}
+
+.warning {
+  background: #FEF3E2;
+  border: 1px solid #FCD9A8;
+  border-radius: var(--r-sm);
+  padding: 16px 18px;
+  font-size: 13px;
+  color: #7C4A0E;
+  line-height: 1.7;
+  display: flex; gap: 12px; align-items: flex-start;
+}
+.warning-icon { font-size: 18px; flex-shrink: 0; line-height: 1.5; }
+
+/* ============================================
+   FOOTER
+============================================ */
+.footer {
+  background: var(--ink);
+  color: rgba(245,239,227,0.5);
+  padding: 56px 24px 36px;
+  margin-top: 40px;
+}
+.footer-inner {
+  max-width: 1180px; margin: 0 auto;
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 24px; flex-wrap: wrap;
+}
+.footer-brand {
+  display: flex; align-items: center; gap: 12px;
+  color: #F5EFE3;
+}
+.footer-brand-name {
+  font-family: var(--font-display);
+  font-size: 18px; letter-spacing: -0.01em;
+}
+.footer-brand-name b { color: var(--orange); font-weight: normal; }
+.footer-note { font-size: 13px; color: rgba(245,239,227,0.4); }
+.footer-tagline {
+  font-family: var(--font-display);
+  font-size: 14px;
+  color: rgba(245,239,227,0.7);
+  font-style: italic;
+}
+
+/* ============================================
+   TOAST
+============================================ */
+.toast {
+  position: fixed; bottom: 24px; left: 50%;
+  transform: translateX(-50%) translateY(120px);
+  background: var(--ink);
+  color: white;
+  padding: 12px 22px;
+  border-radius: 100px;
+  font-size: 14px; font-weight: 500;
+  box-shadow: var(--shadow-3);
+  z-index: 300;
+  transition: transform 0.4s cubic-bezier(0.34,1.56,0.64,1);
+  pointer-events: none;
+  display: inline-flex; align-items: center; gap: 8px;
+}
+.toast.show { transform: translateX(-50%) translateY(0); }
+
+/* ============================================
+   NEW: 3-STEP HOW-TO IN HERO
+============================================ */
+.how-steps {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 auto 32px;
+  padding: 16px 22px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 100px;
+  box-shadow: var(--shadow-1);
+  opacity: 0; animation: fadeUp .9s ease .5s forwards;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.how-step {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--ink);
+  white-space: nowrap;
+}
+.how-step-num {
+  width: 22px; height: 22px;
+  background: var(--orange-soft);
+  color: var(--orange);
+  border-radius: 50%;
+  font-size: 11px; font-weight: 700;
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.how-step-icon { font-size: 16px; }
+.how-step-text { font-weight: 500; }
+.how-step-arrow {
+  color: var(--ink-light);
+  font-size: 14px;
+}
+@media (max-width: 640px) {
+  .how-steps { gap: 8px; padding: 14px 16px; border-radius: 16px; }
+  .how-step-text { font-size: 12px; }
+  .how-step-arrow { display: none; }
+}
+
+/* ============================================
+   NEW: CTA BUTTONS
+============================================ */
+.hero-cta-row {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  align-items: center;
+  margin-bottom: 32px;
+  opacity: 0; animation: fadeUp .9s ease .65s forwards;
+  flex-wrap: wrap;
+}
+.cta-primary {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 14px 28px;
+  background: var(--ink);
+  color: var(--bg);
+  border: none;
+  border-radius: 100px;
+  font-size: 15px; font-weight: 600;
+  cursor: pointer;
+  text-decoration: none;
+  font-family: var(--font-body);
+  transition: all 0.25s cubic-bezier(0.34,1.56,0.64,1);
+  box-shadow: 0 4px 16px rgba(26,21,16,0.15);
+}
+.cta-primary:hover {
+  background: var(--orange);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(249,115,22,0.35);
+}
+.cta-secondary {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 13px 22px;
+  background: var(--bg-card);
+  color: var(--ink);
+  border: 1.5px solid var(--border);
+  border-radius: 100px;
+  font-size: 14px; font-weight: 500;
+  cursor: pointer;
+  font-family: var(--font-body);
+  transition: all 0.2s ease;
+}
+.cta-secondary:hover {
+  border-color: var(--orange);
+  color: var(--orange);
+}
+.cta-text {
+  font-size: 14px;
+  color: var(--ink-mid);
+  text-decoration: none;
+  padding: 13px 8px;
+  transition: color 0.2s;
+}
+.cta-text:hover { color: var(--orange); }
+
+.hero-sub b { color: var(--ink); font-weight: 600; }
+
+/* Less prominent search */
+.search-wrap { margin-bottom: 24px; }
+.search-input {
+  padding: 14px 18px 14px 46px;
+  font-size: 14px;
+}
+.search-icon { left: 18px; font-size: 16px; }
+
+/* ============================================
+   NEW: ONBOARDING SECTION
+============================================ */
+.onboarding-section { padding-top: 40px; padding-bottom: 40px; }
+.onboarding-card {
+  background: linear-gradient(135deg, #FFF8EE 0%, #FEF1DA 100%);
+  border: 1px solid #F5D9AC;
+  border-radius: 28px;
+  padding: 56px 48px;
+  position: relative;
+  overflow: hidden;
+}
+.onboarding-card::before {
+  content: '';
+  position: absolute;
+  top: -60px; right: -40px;
+  width: 240px; height: 240px;
+  background: radial-gradient(circle, rgba(249,115,22,0.12), transparent 70%);
+  pointer-events: none;
+}
+.onboarding-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 48px;
+  align-items: center;
+  position: relative;
+}
+.onboarding-title {
+  font-family: var(--font-display);
+  font-size: clamp(28px, 3.5vw, 42px);
+  font-weight: normal;
+  line-height: 1.2;
+  letter-spacing: -0.025em;
+  margin: 12px 0 18px;
+}
+.onboarding-text {
+  font-size: 15px;
+  color: var(--ink-mid);
+  line-height: 1.85;
+  margin-bottom: 28px;
+}
+.onboarding-cta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+.onboarding-visual {
+  display: flex; flex-direction: column;
+  gap: 12px;
+}
+.ob-card-mini {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 18px 20px;
+  box-shadow: var(--shadow-1);
+  position: relative;
+}
+.ob-card-mini-label {
+  font-size: 11px; font-weight: 600;
+  letter-spacing: 0.1em; text-transform: uppercase;
+  color: var(--orange);
+  margin-bottom: 8px;
+}
+.ob-card-mini-body {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: var(--ink);
+  line-height: 1.6;
+  padding: 10px 12px;
+  background: var(--bg-soft);
+  border-radius: 8px;
+  margin-bottom: 10px;
+}
+.ob-card-mini-2 .ob-card-mini-body {
+  background: var(--green-soft);
+  color: #14532D;
+  font-family: var(--font-body);
+}
+.ob-card-mini-btn {
+  display: inline-block;
+  font-size: 11px; font-weight: 600;
+  padding: 4px 12px;
+  background: var(--ink);
+  color: var(--bg);
+  border-radius: 100px;
+}
+.ob-arrow {
+  text-align: center;
+  font-size: 18px;
+  color: var(--orange);
+}
+@media (max-width: 760px) {
+  .onboarding-card { padding: 36px 28px; }
+  .onboarding-grid { grid-template-columns: 1fr; gap: 28px; }
+}
+
+/* ============================================
+   NEW: TRUST SECTION
+============================================ */
+.trust-section { padding-top: 40px; padding-bottom: 80px; }
+.trust-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 14px;
+}
+.trust-item {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 22px;
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  transition: all 0.25s;
+}
+.trust-item:hover {
+  transform: translateY(-2px);
+  border-color: var(--border-strong);
+  box-shadow: var(--shadow-1);
+}
+.trust-icon {
+  font-size: 22px;
+  width: 44px; height: 44px;
+  background: var(--bg-chip);
+  border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+.trust-body { font-size: 13px; line-height: 1.5; color: var(--ink); }
+.trust-body b { font-size: 14px; font-weight: 600; }
+.trust-body span { color: var(--ink-mid); font-size: 12.5px; }
+
+/* ============================================
+   NEW: MODAL — improved layout
+============================================ */
+.block-prompt { margin-bottom: 16px; }
+.block-prompt .block-label {
+  color: var(--orange);
+  font-size: 13px;
+  text-transform: none;
+  letter-spacing: 0;
+  font-weight: 600;
+}
+.block-prompt .block-label::before { display: none; }
+
+.prompt-hint {
+  margin-top: 10px;
+  font-size: 12px;
+  color: var(--ink-mid);
+  background: var(--orange-glow);
+  border-radius: 8px;
+  padding: 10px 14px;
+  border: 1px solid var(--orange-soft);
+}
+.prompt-hint b {
+  font-family: var(--font-mono);
+  color: var(--orange);
+  background: var(--orange-soft);
+  padding: 1px 6px;
+  border-radius: 4px;
+  font-weight: normal;
+}
+
+.modal-actions {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  margin-bottom: 28px;
+  padding: 16px;
+  background: var(--bg-soft);
+  border: 1px dashed var(--border-strong);
+  border-radius: 14px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.modal-actions .cta-primary { flex: 1; min-width: 220px; justify-content: center; }
+
+.quick-summary {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+.qs-item {
+  background: var(--bg-soft);
+  border-radius: 12px;
+  padding: 14px 16px;
+  font-size: 13px;
+  line-height: 1.65;
+  color: var(--ink);
+}
+.qs-label {
+  display: block;
+  font-size: 11px; font-weight: 700;
+  letter-spacing: 0.1em; text-transform: uppercase;
+  color: var(--orange);
+  margin-bottom: 6px;
+}
+@media (max-width: 560px) {
+  .quick-summary { grid-template-columns: 1fr; }
+}
+
+.example-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+@media (max-width: 560px) { .example-pair { grid-template-columns: 1fr; } }
+.example-label {
+  font-size: 11px; font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--ink-mid);
+  margin-bottom: 8px;
+}
+.example-box.output .example-label { color: var(--green); }
+
+.more-details {
+  border-top: 1px solid var(--border);
+  padding-top: 18px;
+  margin-top: 12px;
+}
+.more-details-summary {
+  list-style: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 0;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--ink-mid);
+  user-select: none;
+}
+.more-details-summary::-webkit-details-marker { display: none; }
+.more-details-summary:hover { color: var(--orange); }
+.more-chevron {
+  transition: transform 0.25s ease;
+  font-size: 14px;
+}
+.more-details[open] .more-chevron { transform: rotate(180deg); color: var(--orange); }
+.more-details-body { padding-top: 8px; }
+
+/* ============================================
+   NEW: FEATURED SECTION TWEAKS
+============================================ */
+.section-featured { padding-top: 60px; padding-bottom: 60px; }
+.section-featured .section-title-block .eyebrow { color: var(--orange); }
+
+/* Hero adjustment */
+.hero { padding: 110px 24px 40px; }
+.hero-title { margin-bottom: 14px; }
+.hero-sub { margin-bottom: 32px; line-height: 1.7; }
+
+/* ============================================
+   ANIMATIONS
+============================================ */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.reveal {
+  opacity: 0; transform: translateY(24px);
+  transition: opacity 0.7s ease, transform 0.7s ease;
+}
+.reveal.visible { opacity: 1; transform: translateY(0); }
+
+.stagger > * { opacity: 0; transform: translateY(16px); }
+.stagger.visible > * {
+  opacity: 1; transform: translateY(0);
+  transition: opacity 0.5s ease, transform 0.5s ease;
+}
+.stagger.visible > *:nth-child(1) { transition-delay: 0.05s; }
+.stagger.visible > *:nth-child(2) { transition-delay: 0.10s; }
+.stagger.visible > *:nth-child(3) { transition-delay: 0.15s; }
+
+/* ============================================
+   RESPONSIVE
+============================================ */
+@media (max-width: 900px) {
+  .featured-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+  .featured-card.big {
+    grid-column: 1/-1;
+    grid-row: auto;
+    min-height: 280px;
+  }
+}
+
+@media (max-width: 640px) {
+  .nav { padding: 0 18px; }
+  .hero { padding: 100px 20px 48px; }
+  .section { padding: 56px 20px; }
+  .featured-grid { grid-template-columns: 1fr; }
+  .featured-card.big { min-height: auto; padding: 28px; }
+  .featured-card { padding: 24px; min-height: auto; }
+  .featured-card.big .featured-title { font-size: 24px; }
+  .modal { max-height: 100vh; border-radius: 0; }
+  .modal-overlay { padding: 0; }
+  .modal-header { padding: 20px; }
+  .modal-meta { padding: 14px 20px; }
+  .modal-body { padding: 24px 20px; }
+  .footer-inner { flex-direction: column; text-align: center; }
+  .recipe-card { min-height: auto; }
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav class="nav" id="nav">
+  <a href="#" class="brand">
+    <div class="brand-mark">🍳</div>
+    <div class="brand-name">営業<b>AI</b>レシピブック</div>
+  </a>
+  <div class="nav-actions">
+    <button class="icon-btn" id="favBtn" aria-label="お気に入り" title="お気に入りを表示">
+      ♥
+      <span class="fav-badge" id="favBadge">0</span>
+    </button>
+  </div>
+</nav>
+
+<!-- HERO -->
+<header class="hero">
+  <div class="hero-inner">
+    <span class="hero-eyebrow">Sales AI Recipe Book ・ 食品メーカー営業向け</span>
+    <h1 class="hero-title">
+      <span class="emoji">🍳</span> 営業<span class="accent">AI</span>レシピブック
+    </h1>
+    <p class="hero-sub">難しいプロンプトは不要。<b>コピーして貼るだけ</b>で、AIが営業の下書きを作ります。</p>
+
+    <!-- 3-step visual: how easy it is -->
+    <div class="how-steps">
+      <div class="how-step"><span class="how-step-num">1</span><span class="how-step-icon">📋</span><span class="how-step-text">レシピを選んでコピー</span></div>
+      <div class="how-step-arrow">→</div>
+      <div class="how-step"><span class="how-step-num">2</span><span class="how-step-icon">💬</span><span class="how-step-text">Copilotに貼る</span></div>
+      <div class="how-step-arrow">→</div>
+      <div class="how-step"><span class="how-step-num">3</span><span class="how-step-icon">✨</span><span class="how-step-text">下書きを編集して完成</span></div>
+    </div>
+
+    <div class="hero-cta-row">
+      <a href="#allSection" class="cta-primary">レシピを見る</a>
+      <button class="cta-secondary" id="quickStartBtn">💡 はじめての方へ</button>
+    </div>
+
+    <!-- Search collapsed by default -->
+    <div class="search-wrap">
+      <span class="search-icon">🔍</span>
+      <input type="text" class="search-input" id="search"
+             placeholder="やりたいことで検索 ・ 例:「メール」「議事録」「商談前」" autocomplete="off">
+      <button class="search-clear" id="searchClear" aria-label="クリア">✕</button>
+    </div>
+
+    <div class="category-row" id="categoryRow">
+      <!-- chips injected by JS -->
+    </div>
+  </div>
+</header>
+
+<!-- FEATURED -->
+<section class="section section-featured" id="featuredSection">
+  <div class="section-head reveal">
+    <div class="section-title-block">
+      <span class="eyebrow">★ まず試してほしい3つ</span>
+      <h2 class="section-title">迷ったら、ここから</h2>
+    </div>
+    <div class="section-meta">毎日使える・1〜3分で完了</div>
+  </div>
+  <div class="featured-grid stagger reveal" id="featuredGrid">
+    <!-- injected -->
+  </div>
+</section>
+
+<!-- ALL RECIPES -->
+<section class="section" id="allSection">
+  <div class="section-head reveal">
+    <div class="section-title-block">
+      <span class="eyebrow">All Recipes ・ 全 20 レシピ</span>
+      <h2 class="section-title" id="gridTitle">今日は何をしたい？</h2>
+    </div>
+    <div class="section-meta" id="gridMeta">全 20 件</div>
+  </div>
+
+  <div class="toolbar reveal">
+    <div class="toolbar-left" id="resultCount">20件のレシピ</div>
+    <div class="toolbar-right">
+      <span>並び順</span>
+      <button class="sort-btn active" data-sort="number">レシピ番号</button>
+      <button class="sort-btn" data-sort="time">時短順</button>
+      <button class="sort-btn" data-sort="views">人気順</button>
+    </div>
+  </div>
+
+  <div class="recipe-grid" id="recipeGrid">
+    <!-- injected -->
+  </div>
+</section>
+
+<!-- ONBOARDING / 初めての方 -->
+<section class="section onboarding-section" id="onboardingSection">
+  <div class="onboarding-card reveal">
+    <div class="onboarding-grid">
+      <div>
+        <span class="eyebrow">初めての方へ</span>
+        <h2 class="onboarding-title">3分で、はじめての1回を。</h2>
+        <p class="onboarding-text">難しい設定はゼロ。レシピをコピーしてCopilotに貼るだけです。最初は「メール作成」か「議事録整理」がオススメ。一度試せば、明日からの仕事が変わります。</p>
+        <div class="onboarding-cta">
+          <button class="cta-primary" id="firstRecipeBtn">📧 まずメール作成を試す</button>
+          <a href="https://m365.cloud.microsoft/chat" target="_blank" rel="noopener" class="cta-text">Copilotを開く ↗</a>
+        </div>
+      </div>
+      <div class="onboarding-visual">
+        <div class="ob-card-mini">
+          <div class="ob-card-mini-label">レシピ</div>
+          <div class="ob-card-mini-body">「以下の条件でメールを書いてください…」</div>
+          <div class="ob-card-mini-btn">📋 コピー</div>
+        </div>
+        <div class="ob-arrow">↓</div>
+        <div class="ob-card-mini ob-card-mini-2">
+          <div class="ob-card-mini-label">Copilot</div>
+          <div class="ob-card-mini-body">いい感じのメール下書きが、3秒で返ってきます ✨</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 安心して使うために -->
+<section class="section trust-section">
+  <div class="section-head reveal">
+    <div class="section-title-block">
+      <span class="eyebrow">Safe Use</span>
+      <h2 class="section-title">安心して使うために、4つだけ。</h2>
+    </div>
+  </div>
+  <div class="trust-grid reveal">
+    <div class="trust-item">
+      <div class="trust-icon">🚫</div>
+      <div class="trust-body"><b>個人情報は入力しない</b><br><span>氏名・電話・住所などは入れない</span></div>
+    </div>
+    <div class="trust-item">
+      <div class="trust-icon">🏢</div>
+      <div class="trust-body"><b>得意先名は入力しない</b><br><span>「Aスーパー」「業務用卸B」と置き換えて</span></div>
+    </div>
+    <div class="trust-item">
+      <div class="trust-icon">🔒</div>
+      <div class="trust-body"><b>機密情報は入力しない</b><br><span>価格・原価・リベートなど</span></div>
+    </div>
+    <div class="trust-item">
+      <div class="trust-icon">✏️</div>
+      <div class="trust-body"><b>AIは下書きとして使う</b><br><span>送信前に必ず自分で確認</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modal">
+  <div class="modal" role="dialog" aria-modal="true">
+    <div class="modal-header">
+      <div class="modal-emoji" id="mEmoji">🍳</div>
+      <div class="modal-title-block">
+        <div class="modal-number" id="mNumber">No.000</div>
+        <h3 class="modal-title" id="mTitle">タイトル</h3>
+      </div>
+      <button class="modal-close" id="modalClose" aria-label="閉じる">✕</button>
+    </div>
+    <div class="modal-meta" id="mMeta"></div>
+    <div class="modal-body" id="mBody"></div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer class="footer">
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <div style="width:40px;height:40px;background:rgba(249,115,22,0.18);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:20px;">🍳</div>
+      <div>
+        <div class="footer-brand-name">営業<b>AI</b>レシピブック</div>
+        <div class="footer-tagline">Enjoy AI :)</div>
+      </div>
+    </div>
+    <div class="footer-note">明日の営業に、ひとさじのAIを。 ・ Enjoy AI :)</div>
+  </div>
+</footer>
+
+<!-- TOAST -->
+<div class="toast" id="toast">✓ コピーしました</div>
+
+<script>
+// ============================================
+// RECIPE DATA — JSON-like, easy to extend
+// ============================================
+const RECIPES = [
+  {
+    id: '001', emoji: '🔎',
+    title: '商談前3分企業分析',
+    desc: '訪問先の業態と特徴を3分で把握。話のきっかけが3つ手に入ります。',
+    category: '商談前', tags: ['初心者向け','時短'],
+    time: 3, stars: 2,
+    target: '家庭用・業務用・加工用すべての営業',
+    effect: '企業の特徴・最近の動向・話のきっかけを一気に整理',
+    when: '訪問前の移動中・スキマ時間。会社名だけ分かっていれば10秒で始められます。',
+    image: '相手の特徴・話題のきっかけ・最近のニュースが3点セットで整理された箇条書きが返ってきます。',
+    prompt: `あなたは食品メーカーの営業のアシスタントです。
+これから訪問する取引先について、3分で頭に入る企業ブリーフィングを作成してください。
+
+【訪問先】<会社名>
+【業態】<スーパー / 卸 / 飲食店チェーン など>
+【商談目的】<新商品の紹介 / リニューアル提案 など>
+
+以下を簡潔な箇条書きで:
+1. 企業の特徴・規模感(分かる範囲で)
+2. 最近の話題やニュース(あれば)
+3. 商談で話のきっかけにできる切り口を3つ
+4. 想定される関心事`,
+    inputExample: '【訪問先】◯◯フーズ\n【業態】業務用卸\n【商談目的】新商品「焙煎ごま油」の紹介',
+    outputExample: '1. 関東中心の中堅卸。中華・焼肉業態に強い\n2. 最近◯◯エリアに物流拠点を新設\n3. ①原料高騰の話題 ②中華業態の人気 ③物流効率の話\n4. 価格安定性、配送ロット',
+    variations: ['「想定質問も10個」と追記すると質問対策まで作れる','業態が分かっていれば「業界トレンドも追加」と指定']
+  },
+  {
+    id: '002', emoji: '🎯',
+    title: '提案ストーリー作成',
+    desc: 'バイヤーが「なるほど」と頷く提案の骨組みを、根拠つきで設計します。',
+    category: '提案書作成', tags: ['人気','商談'],
+    time: 10, stars: 3,
+    target: '家庭用営業・業務用営業',
+    effect: '提案資料の構成案が論理的に組み上がる',
+    when: '提案書の構成で手が止まったとき。「結論→根拠→提案」の流れを作りたいとき。',
+    image: 'バイヤーの関心事から逆算した、5〜7章立ての提案ストーリー。',
+    prompt: `あなたは食品メーカーのトップ営業です。
+以下の条件で、バイヤーが納得する提案のストーリー構成を作ってください。
+
+【提案先】<業態と店舗規模>
+【提案商品】<カテゴリ・コンセプト>
+【相手の課題仮説】<売上低下 / 客単価 / 棚効率 など>
+【ゴール】<新規導入 / 棚拡大 / リニューアル>
+
+構成は以下の流れで:
+1. 現状認識(相手の立場で)
+2. 課題の整理
+3. 解決の方向性
+4. 当社提案の中身
+5. 数字的根拠・他店事例
+6. 導入後の絵姿
+7. 次のステップ`,
+    inputExample: '【提案先】中堅GMS 50店舗\n【提案商品】減塩シリーズ\n【課題仮説】健康志向客の取りこぼし\n【ゴール】4SKU新規導入',
+    outputExample: '1. 現状: 健康志向客比率は5年で1.8倍\n2. 課題: 減塩棚の品揃えが古い\n3. 方向性: 価格帯×訴求の再設計\n4. 当社提案: 減塩4SKU+棚割案\n…',
+    variations: ['「各章の主張を1文で」と指定すると要約版に','「想定反論と回答も併記」で対策込みに']
+  },
+  {
+    id: '003', emoji: '📧',
+    title: 'バイヤー向けメール30秒作成',
+    desc: '要件を3行入れるだけ。丁寧な敬語のメールを下書きします。',
+    category: 'メールを書く', tags: ['初心者向け','時短','毎日使う'],
+    time: 1, stars: 1,
+    target: 'すべての営業',
+    effect: 'メールの下書き作成時間が10分→30秒に',
+    when: '商談後・依頼時・フォローアップなど、毎日のメール作成すべて。',
+    image: '宛先・要件を入れるだけで、敬語が整った丁寧なメール本文が出てきます。',
+    prompt: `以下の条件で、取引先のバイヤー向けに送るメール本文を作成してください。
+
+【宛先】<役職とお名前(敬称略可)>
+【目的】<お礼 / 依頼 / フォロー / 報告>
+【伝えたい内容】<3行程度>
+【トーン】<丁寧 / 親しみやすい>
+【希望の返信期限】<あれば>
+
+件名と本文の両方を、敬語に違和感がない自然な日本語で。`,
+    inputExample: '【宛先】◯◯部長\n【目的】試食会のお礼+次回打診\n【内容】先日はお時間ありがとう。提案の続きを来月伺いたい\n【トーン】丁寧',
+    outputExample: '件名: 先日の試食会のお礼と次回ご訪問について\n\n◯◯部長\n\n平素より大変お世話になっております…',
+    variations: ['「もう少し短く」「もう少しカジュアルに」で何度でも調整','「英語版も併記」で海外案件にも']
+  },
+  {
+    id: '004', emoji: '💡',
+    title: '提案タイトル20案',
+    desc: '提案書のキャッチタイトルを20案。バイヤーの目に留まる切り口を探せます。',
+    category: '提案書作成', tags: ['アイデア出し','時短'],
+    time: 2, stars: 1,
+    target: '提案資料を作るすべての営業',
+    effect: '「どう呼べば刺さるか」が一気に見える',
+    when: '提案書の表紙タイトルや、企画書の見出しで迷ったとき。',
+    image: '訴求軸の違う20案がリストアップされ、その中から「これだ」を選べます。',
+    prompt: `以下の提案にふさわしいタイトルを20案、ニュアンスを変えて作ってください。
+
+【提案内容を一言で】<例: 中華調味料の業務用ライン強化>
+【ターゲット】<バイヤー / 経営層 / 現場 など>
+【伝えたい印象】<革新 / 信頼 / 利益 / 健康 など>
+
+各案には「どんな切り口か」を一言添えてください。
+論理的・感情的・数字訴求・課題提起など、切り口を分散させて。`,
+    inputExample: '【提案内容】中華業態向け焙煎ごま油の新規導入\n【ターゲット】業務用卸のバイヤー\n【伝えたい印象】差別化と利益貢献',
+    outputExample: '1. 「焙煎」という選ばれる理由(差別化軸)\n2. 中華の売上を10%押し上げる一本(数字訴求)\n3. なぜ今、焙煎なのか(問題提起)\n…',
+    variations: ['「絞り込んで5案に」で精度を上げる','「サブタイトルも併記」で完成度UP']
+  },
+  {
+    id: '005', emoji: '📈',
+    title: '市場トレンド整理',
+    desc: 'カテゴリの最新トレンドを構造化。提案の冒頭に使える「業界の今」が10秒で。',
+    category: '分析したい', tags: ['提案資料','データ'],
+    time: 5, stars: 2,
+    target: '家庭用営業・業務用営業',
+    effect: '提案書の「市場背景」パートが書ける',
+    when: 'カテゴリ提案や棚割り提案の前に、業界トレンドを整理したいとき。',
+    image: 'マクロ動向→消費者変化→売場での影響、と上から下に整理されたトレンド分析。',
+    prompt: `あなたは食品業界のリサーチャーです。
+以下のカテゴリについて、提案資料の冒頭に使える市場トレンドを整理してください。
+
+【カテゴリ】<例: 醤油 / ドレッシング / 中華調味料>
+【期間】<直近1〜3年>
+【視点】<家庭用 / 業務用 / 加工用>
+
+以下の構成で:
+1. マクロな消費トレンド(健康/簡便/プレミアム など)
+2. 消費者行動の変化
+3. 売場・取扱店での変化
+4. 競合各社の動き(一般的傾向で)
+5. 営業現場で押さえるべきポイント3つ
+
+※固有の数値は「一般的傾向」として記載し、出典確認が必要なものは明記してください。`,
+    inputExample: '【カテゴリ】業務用ドレッシング\n【期間】直近2年\n【視点】業務用',
+    outputExample: '1. マクロ: 健康志向と簡便化の二極化\n2. 消費者: 外食でも「素材感」を求める動き\n3. 売場: 中食・テイクアウト向けSKU増\n…',
+    variations: ['「数字は推定でなく一般傾向のみ」と明記すると安全','カテゴリを絞るほど精度が上がる']
+  },
+  {
+    id: '006', emoji: '🧠',
+    title: 'アイデア壁打ち',
+    desc: '一人で煮詰まったとき、AIに反対意見を言わせて思考を広げる。',
+    category: 'アイデアが欲しい', tags: ['思考整理','一人ブレスト'],
+    time: 5, stars: 2,
+    target: 'すべての営業',
+    effect: '視点が増えてアイデアが立体的になる',
+    when: '提案の方向性で迷ったとき、社内会議前の整理、移動中の頭の整理。',
+    image: 'こちらの考えに対して、肯定・否定・第三の道、の3視点で意見が返ってきます。',
+    prompt: `あなたは経験豊富な営業マネージャーです。
+私の考えについて、3つの立場で意見をください。
+
+【私の考え】<アイデアや提案方針を3〜5行で>
+【背景】<どんな状況か>
+
+3つの視点で:
+1. 賛成派の立場:この案が成功する理由
+2. 反対派の立場:見落としているリスク
+3. 第三の道:別のアプローチの提案
+
+最後に、私が次にやるべきアクションを1つ提案してください。`,
+    inputExample: '【私の考え】既存品の値上げを機に、新商品を抱き合わせ提案したい\n【背景】主力品の利益率が下がっている',
+    outputExample: '1. 賛成派: 値上げ理由を価値訴求に変えられる\n2. 反対派: バイヤーが「便乗」と取るリスク\n3. 第三の道: 値上げ前にトライアル提案で関係性確認\n→次の一手: 主要3社へヒアリング',
+    variations: ['「もっと辛口に」で本気の反対意見が出る','「上司役で」「同期役で」など立場を変えても面白い']
+  },
+  {
+    id: '007', emoji: '📊',
+    title: 'プレゼン構成',
+    desc: '15分のプレゼンに何を入れるか。時間配分まで含めて骨組みを設計。',
+    category: '提案書作成', tags: ['プレゼン','商談'],
+    time: 8, stars: 3,
+    target: '提案プレゼンを行う営業',
+    effect: 'プレゼンの流れと時間配分が決まる',
+    when: '本部商談やキーマン向けプレゼンの構成を決めたいとき。',
+    image: 'スライド枚数・各章の時間配分・伝えるメッセージが一覧化された設計図。',
+    prompt: `以下の条件で、プレゼンテーションの構成案を作ってください。
+
+【プレゼン時間】<分>
+【聞き手】<バイヤー / 経営層 / 現場 など>
+【目的】<決断を促す / 興味を引く / 情報共有>
+【提案内容を一言で】<>
+【聞き手が一番気にしていること(仮説)】<>
+
+以下を表形式で:
+- スライド番号
+- 章タイトル
+- 所要時間
+- 伝えるメッセージ(1行)
+- 想定スライド点数
+
+最後に、最も力を入れるべき山場のスライドを指摘してください。`,
+    inputExample: '【時間】15分\n【聞き手】チェーン本部バイヤー\n【目的】4SKU導入の決断\n【提案】減塩シリーズ\n【気にしていること】既存品との食い合い',
+    outputExample: '1. 表紙(0:30) / 2. 市場背景(2:00) / 3. お客様の変化(2:30) / 4. 既存棚の機会損失(3:00) ← 山場\n…',
+    variations: ['「Q&A時間も含めて」で実戦的に','「資料無しの口頭プレゼン版」も作れる']
+  },
+  {
+    id: '008', emoji: '📝',
+    title: '会議議事録整理',
+    desc: 'メモを貼るだけ。決定事項・宿題・期限が一覧表になります。',
+    category: '会議後', tags: ['毎日使う','時短'],
+    time: 3, stars: 2,
+    target: 'すべての営業(月次MTG・課内MTG)',
+    effect: '議事録作成が30分→3分に',
+    when: '月間MTGの課内報告後、社内会議のあと。手元のメモをそのまま投入できます。',
+    image: '決定事項・宿題(担当/期限)・次回議題、の3ブロックに自動整理された議事録。',
+    prompt: `以下は会議中に取ったメモです。
+これを整理して、共有用の議事録にしてください。
+
+【メモ】
+<ここに箇条書きメモをそのまま貼り付け>
+
+以下の構成で:
+1. 会議の要旨(3行)
+2. 決定事項(箇条書き)
+3. 宿題・タスク(担当者 / 内容 / 期限の表形式)
+4. 次回までに確認すること
+5. 次回議題候補
+
+メモにない情報は「不明」と明記し、勝手に補完しないでください。`,
+    inputExample: '・Aチェーン売上前年比95%\n・◯◯部長から新商品の試食依頼\n・来月の試食会、サンプル20個必要\n・◯◯さん次週まで競合価格調査',
+    outputExample: '【要旨】Aチェーン売上回復策と新商品試食準備を協議。\n【決定】試食会日程確定…\n【宿題】| ◯◯ | 競合価格調査 | 来週金曜 |',
+    variations: ['「Slack/Teams投稿用に短く」で要約版に','「上司向け報告版」でフォーマル化']
+  },
+  {
+    id: '009', emoji: '🛡️',
+    title: 'クレーム返信文章',
+    desc: '誠意ある一次返信を、感情に流されず素早く下書き。',
+    category: '困った時', tags: ['トラブル対応','慎重'],
+    time: 3, stars: 3,
+    target: 'クレーム対応に当たる営業',
+    effect: '冷静な一次返信を確実に作れる',
+    when: 'クレームを受け取った直後、感情的にならず初動を切りたいとき。',
+    image: '謝意・事実確認・対応方針・連絡先、を含む丁寧な返信文の下書き。',
+    prompt: `以下のクレームに対する、一次返信メールの下書きを作成してください。
+※必ず下書きとして使い、上司確認の上で送信します。
+
+【お客様】<法人/個人、関係性>
+【クレーム内容】<3〜5行>
+【現時点で判明していること】<事実のみ>
+【まだ分かっていないこと】<>
+
+返信には以下を含めてください:
+1. ご不便への謝意
+2. 確認した事実の整理(分かる範囲で)
+3. 今後の対応の方針と次のご連絡時期
+4. 再連絡先
+
+※事実関係が不明な部分は断定せず、確認中である旨を明記してください。`,
+    inputExample: '【お客様】業務用卸の◯◯部長\n【内容】納品されたごま油の風味が普段と違う\n【判明】ロットNo.確認済、製造日は通常範囲\n【不明】品質検査結果',
+    outputExample: '◯◯部長\n\nこの度はご不便をおかけし誠に申し訳ございません。\nご指摘いただいたロットにつきまして、製造日は確認済みですが、品質詳細については現在工場にて再確認中です…',
+    variations: ['送信前は必ず上司確認','「電話でお詫び後のメール版」も作れる']
+  },
+  {
+    id: '010', emoji: '🧂',
+    title: '商品特徴整理',
+    desc: '自社商品の特徴を、相手に響く言葉に翻訳。スペックを「価値」に変える。',
+    category: '提案書作成', tags: ['訴求軸','新商品'],
+    time: 5, stars: 2,
+    target: 'すべての営業',
+    effect: '商品スペックを顧客便益(ベネフィット)に変換',
+    when: '新商品紹介、リニューアル提案、商品説明書作成の前。',
+    image: '機能 → 便益 → 顧客の声、の3段階で整理された訴求ポイント表。',
+    prompt: `以下の商品について、訴求ポイントを「相手に響く言葉」に整理してください。
+
+【商品名】<>
+【主なスペック】<原料 / 製法 / 容量 など>
+【ターゲット業態】<家庭用 / 業務用 / 加工用>
+【提案先】<バイヤー / シェフ / 工場担当 など>
+
+以下の表形式で整理:
+| 機能・スペック | お客様にとっての価値 | 想定される反応 |
+
+最後に、「もし1つだけ伝えるなら」というキラー訴求を1つ選んでください。`,
+    inputExample: '【商品】低温焙煎ごま油 300ml\n【スペック】低温長時間焙煎、国産ごま100%\n【業態】業務用\n【提案先】中華料理店のシェフ',
+    outputExample: '| 低温焙煎 | 香りが飛びにくく仕上げ油に最適 | 「冷ましても香る」 |\n| 国産ごま | 産地を聞かれた時に答えられる | ブランドメニュー化 |\n…\n【キラー訴求】「冷めても香る」一本',
+    variations: ['「素人にも分かる説明で」でメニュー表に使える','「競合との違いも併記」で比較資料に']
+  },
+  {
+    id: '011', emoji: '🧭',
+    title: 'SWOT分析',
+    desc: '自社・提案商品・取引先の強み弱みを4象限で整理。提案の足場固めに。',
+    category: '分析したい', tags: ['提案資料','分析'],
+    time: 7, stars: 3,
+    target: '中堅以上の営業・課内MTG担当',
+    effect: 'SWOT4象限が埋まり、戦略の打ち手が見える',
+    when: '本格的な提案書を作る前、自分の頭の中を整理したいとき。',
+    image: '4象限のSWOTマトリクスと、各象限の打ち手提案。',
+    prompt: `以下の対象についてSWOT分析を作成してください。
+
+【分析対象】<自社全体 / 特定商品 / 取引先>
+【分析の目的】<提案準備 / 戦略立案 / 課内共有>
+【背景情報】<現状を3〜5行で>
+
+以下の構成で:
+1. Strengths(強み) - 5項目以内
+2. Weaknesses(弱み) - 5項目以内
+3. Opportunities(機会) - 5項目以内
+4. Threats(脅威) - 5項目以内
+5. クロスSWOTで導く打ち手3つ
+   - 強み×機会
+   - 強み×脅威
+   - 弱み×機会
+
+※一般論ではなく、入力情報に紐づいた具体的な内容で。`,
+    inputExample: '【対象】当社の業務用ドレッシングシリーズ\n【目的】次年度方針会議の資料\n【背景】売上横ばい、競合の新参入あり',
+    outputExample: 'S: 取扱店ネットワーク広い / W: 中食向け弱い / O: テイクアウト市場拡大 / T: PB浸透\n→打ち手: 既存ネットワーク×テイクアウト市場で中食特化SKU開発',
+    variations: ['「クロスSWOTを詳しく」で打ち手中心に','「3C分析バージョンも」と並列で出せる']
+  },
+  {
+    id: '012', emoji: '⚖️',
+    title: '競合比較表',
+    desc: '他社類似品との違いを表で整理。ブランドスイッチ提案の武器になる。',
+    category: '分析したい', tags: ['提案資料','商談'],
+    time: 5, stars: 2,
+    target: 'ブランドスイッチを狙う営業',
+    effect: '一目で違いが分かる比較表',
+    when: 'バイヤーへのブランドスイッチ提案、商談での切り返し準備。',
+    image: '軸ごとに優劣がはっきりした比較表と、勝ち筋の解説。',
+    prompt: `以下の条件で、自社品と他社品の比較表を作成してください。
+※具体的な数値や事実は「確認用フォーマット」として、確定情報は私が後で埋めます。
+
+【自社品】<商品名・主要スペック>
+【比較対象】<他社品名・分かる範囲のスペック>
+【提案先の関心軸】<コスト / 品質 / 物流 / 訴求力>
+
+以下の表形式で:
+| 比較軸 | 自社 | 他社 | コメント |
+
+軸は提案先の関心に合わせて5〜7個。
+最後に「この比較で勝てる軸トップ3」と「触れない方が良い軸」を指摘。`,
+    inputExample: '【自社】減塩醤油500ml ◯◯円\n【他社】A社減塩醤油500ml ◯◯円\n【関心軸】コストと健康訴求',
+    outputExample: '| 価格 | ◯◯ | ◯◯ | ほぼ同等 |\n| 塩分カット率 | 50% | 40% | ★勝てる軸 |\n| ボトル形状 | スクイズ | 標準 | ★勝てる軸 |\n…',
+    variations: ['「相手の質問想定」と組み合わせると鉄壁','「3社比較版」でPB含めた整理に']
+  },
+  {
+    id: '013', emoji: '🎯',
+    title: 'ターゲット設定',
+    desc: '「誰に売るか」を解像度高く言語化。曖昧な提案を具体化する。',
+    category: '提案書作成', tags: ['戦略','提案'],
+    time: 5, stars: 2,
+    target: '新商品・新カテゴリ提案を行う営業',
+    effect: 'ターゲット像が具体的なペルソナで言語化される',
+    when: '新商品提案・新規導入提案で「誰が買うのか」を説明したいとき。',
+    image: '年齢・世帯・購買動機・利用シーンが具体化されたペルソナ像。',
+    prompt: `以下の商品のターゲット顧客を具体的に設定してください。
+
+【商品】<商品名・特徴>
+【カテゴリ】<>
+【販売チャネル】<スーパー / コンビニ / 業務用 など>
+
+以下を含むペルソナを3つ作成:
+1. 第一ターゲット(コアユーザー)
+2. 第二ターゲット(スイッチ可能層)
+3. 隠れたターゲット(意外性)
+
+各ペルソナに:
+- 年齢層・世帯構成・ライフスタイル
+- どんな課題を抱えているか
+- 購入のきっかけ
+- 利用シーン
+- このターゲットに刺さるメッセージ`,
+    inputExample: '【商品】1人分使い切りごま油5mlパック\n【カテゴリ】調味料\n【販売チャネル】スーパー・コンビニ',
+    outputExample: '①コア:30代単身・自炊頻度週3 / 課題:大瓶は使い切れない / 利用:納豆や冷奴に1パック\n②スイッチ可能:50-60代夫婦…\n③意外性:キャンプ需要…',
+    variations: ['「営業先のバイヤーに説明する版」で資料化','業態指定すると業務用にも使える']
+  },
+  {
+    id: '014', emoji: '✨',
+    title: 'キャッチコピー10案',
+    desc: '商品やキャンペーンのキャッチを10案。展示会POPやチラシ用に。',
+    category: 'アイデアが欲しい', tags: ['販促','展示会'],
+    time: 2, stars: 1,
+    target: '販促・展示会担当の営業',
+    effect: 'POP・チラシ・SNS用のコピーが揃う',
+    when: '展示会POP、店頭販促、新商品リリースでキャッチが必要なとき。',
+    image: '訴求軸別・文字数別に整理された10案のキャッチコピー。',
+    prompt: `以下の商品/キャンペーンのキャッチコピーを10案作ってください。
+
+【対象】<商品名 / キャンペーン名>
+【訴求したい一番のポイント】<>
+【使用場所】<店頭POP / 展示会 / SNS / チラシ>
+【文字数の目安】<>
+【ターゲット】<>
+
+訴求の切り口を分散させて:
+- 機能訴求型 2案
+- 感情訴求型 2案
+- ユーモア型 2案
+- 数字訴求型 2案
+- 問いかけ型 2案
+
+各案に「どんなトーンか」を一言添えてください。`,
+    inputExample: '【商品】低温焙煎ごま油\n【ポイント】香りの持続\n【使用場所】展示会POP\n【文字数】20文字以内',
+    outputExample: '1. 冷めても、香る。(感情)\n2. 香り30分長持ち、低温焙煎(機能/数字)\n3. ごま、起こさず眠らせない(ユーモア)\n…',
+    variations: ['「英語版も併記」でインバウンド対応','「サブコピーも含めて」で完成度UP']
+  },
+  {
+    id: '015', emoji: '🗄️',
+    title: '棚割り提案',
+    desc: '売場での棚配置を提案する論理を組み立てる。バイヤー説得の武器に。',
+    category: '提案書作成', tags: ['家庭用','商談'],
+    time: 10, stars: 3,
+    target: '家庭用営業(スーパー・ドラッグストア担当)',
+    effect: '棚割り提案の論理が組み上がる',
+    when: '売場提案、リニューアル提案、新規導入の棚交渉時。',
+    image: '消費者動線→棚の機能→自社品の位置づけが論理的に整理された提案メモ。',
+    prompt: `以下の条件で、バイヤーに提示する棚割り提案の論理を組み立ててください。
+
+【店舗形態】<GMS / SM / コンビニ / ドラッグ>
+【カテゴリ】<>
+【現状の棚の課題仮説】<>
+【自社品でやりたいこと】<新規導入 / フェイス拡大 / リニューアル>
+
+以下を整理:
+1. 消費者がこの棚に来る理由・動線
+2. この棚に求められている機能(便利 / 健康 / 価格 など)
+3. 現状棚の課題3点(仮説)
+4. 提案する棚構成のコンセプト
+5. 自社品の配置と理由
+6. バイヤーが気にしそうなこと&回答案
+
+※具体的な売上数値は「現状把握中」として、ロジック中心で。`,
+    inputExample: '【店舗】中堅GMSのドレッシング棚\n【課題仮説】健康ゾーンが分散\n【やりたい】減塩シリーズ集約配置',
+    outputExample: '1. 消費者動線: 健康ゾーンは独立して回遊\n2. 棚機能: 比較検討の場\n3. 課題: ①健康訴求が分散 ②価格帯混在 ③POP無し\n4. コンセプト: 「健康ドレッシングの選べる棚」…',
+    variations: ['「写真を共有」して「この棚を改善する案を」と頼んでも(画像対応AIなら)','「24尺棚を想定して」と具体化']
+  },
+  {
+    id: '016', emoji: '🌱',
+    title: '新商品アイデア出し',
+    desc: '社内のアイデア募集や、現場発の企画提案を始めるたたき台に。',
+    category: 'アイデアが欲しい', tags: ['新商品','企画'],
+    time: 10, stars: 3,
+    target: '商品開発に関わる営業・現場の声を吸い上げる人',
+    effect: '新商品アイデアの種が30個生まれる',
+    when: '新商品アイデア社内募集、現場の気づきを企画に変えたいとき。',
+    image: 'カテゴリ別・コンセプト別に整理された30個のアイデアと、その中の有望3案。',
+    prompt: `あなたは食品メーカーの商品企画担当です。
+以下の条件で新商品アイデアを30個出してください。
+
+【カテゴリ】<>
+【ターゲット業態】<家庭用 / 業務用 / 加工用>
+【背景・きっかけ】<現場で気づいたこと、市場の変化など>
+【避けたい方向性】<過去に失敗した路線など、あれば>
+
+以下の切り口でアイデアを分散させて:
+- 健康・機能性
+- 簡便性・時短
+- 嗜好性・プレミアム
+- 用途特化・シーン特化
+- パッケージ・容量変更
+
+各アイデアに、コンセプトを一言添えて。
+最後に、特に有望と思う3つを理由つきで指摘してください。`,
+    inputExample: '【カテゴリ】業務用調味料\n【業態】業務用(中食)\n【背景】テイクアウト需要で「冷めても美味しい」ニーズ',
+    outputExample: '1. 冷めても香る焙煎油(嗜好性)\n2. 弁当用1人前小袋醤油(簡便)\n3. 冷蔵庫不要1食調味料(機能)\n…\n【有望】2は導入障壁が低く即提案可能',
+    variations: ['「30案を5案に絞って深掘り」で次のステップへ','業態を絞ると現場感のあるアイデアに']
+  },
+  {
+    id: '017', emoji: '🏢',
+    title: '展示会レポート要約',
+    desc: '展示会で見た情報を、社内共有用のレポートに3分でまとめる。',
+    category: '会議後', tags: ['展示会','報告'],
+    time: 3, stars: 1,
+    target: '展示会に参加した営業',
+    effect: '展示会後の報告書作成が30分→3分',
+    when: '展示会から戻った日、記憶が新鮮なうちに整理したいとき。',
+    image: '注目出展・トレンド・自社へのヒント、の3視点で整理された共有用レポート。',
+    prompt: `以下のメモを、社内共有用の展示会レポートに整理してください。
+
+【展示会名】<>
+【日付】<>
+【目的】<情報収集 / 競合確認 / 提携先探し など>
+【見たこと・気づいたこと(メモ)】
+<箇条書きで、文章にしなくてOK>
+
+以下の構成で整理:
+1. 展示会の全体感(2〜3行)
+2. 注目だった出展3つとその理由
+3. カテゴリ別のトレンド観察
+4. 自社事業へのヒント・示唆
+5. 次にすべきアクション
+
+メモにない内容は補完せず、不明な点は「未確認」と明記。`,
+    inputExample: '【展示会】FOODEX\n【日付】2025/3/4\n【メモ】・植物性タンパク多い ・A社新ライン凄かった ・健康訴求のPOP増えた',
+    outputExample: '1. 全体感: 植物性と健康訴求が中心\n2. 注目: ①A社新ライン(技術力)②…\n3. トレンド: 健康・植物性・低塩…\n4. ヒント: 当社減塩シリーズと方向性一致\n5. アクション: A社情報を商品企画と共有',
+    variations: ['「上司報告版」でフォーマルに','「部内メール用」で短く']
+  },
+  {
+    id: '018', emoji: '📋',
+    title: '営業日報整理',
+    desc: '走り書きメモから、読まれる日報を2分で。報告のクオリティを安定させる。',
+    category: '会議後', tags: ['毎日使う','時短','初心者向け'],
+    time: 2, stars: 1,
+    target: 'すべての営業',
+    effect: '日報作成時間が15分→2分',
+    when: '帰社後・移動中、日報メモを整理したいとき。',
+    image: '訪問先別の事実・所感・次のアクションが整理された読みやすい日報。',
+    prompt: `以下のメモを、提出用の営業日報に整理してください。
+
+【日付】<>
+【訪問先メモ】
+<会社名・話したこと・所感などを箇条書きで>
+
+以下の構成で整理:
+1. 本日の活動サマリ(2〜3行)
+2. 訪問先ごとの内容
+   - 会社名
+   - 商談・話題の内容(事実)
+   - 所感(自分の見立て)
+   - 次のアクション(担当・期限)
+3. 本日の気づき・課題
+4. 上司・関係者への相談事項
+
+文体はです・ます調、簡潔に。事実と所感は分けて記述。`,
+    inputExample: '【日付】3/15\n【メモ】午前◯◯フーズ訪問、新商品提案、反応良し / 午後Aスーパー、棚交渉、来週再訪',
+    outputExample: '【サマリ】2社訪問。1社は新商品の感触良好、1社は棚交渉継続。\n【◯◯フーズ】新商品3SKU提案、◯◯部長より「サンプル試食したい」…\n【Aスーパー】棚拡大の方向で合意、再訪日来週木曜…',
+    variations: ['「Slackに投稿する短縮版」もOK','「週報フォーマット」にもアレンジ可']
+  },
+  {
+    id: '019', emoji: '➡️',
+    title: '次回アクション整理',
+    desc: '商談後の頭の中を3分で整理。「何をいつまでにやるか」を可視化。',
+    category: '会議後', tags: ['毎日使う','商談','時短'],
+    time: 2, stars: 1,
+    target: 'すべての営業',
+    effect: 'やることが明確になり、抜け漏れがなくなる',
+    when: '商談直後の車内、移動電車の中、1日の終わりの整理時間に。',
+    image: '優先度・期限・自分以外の関係者、まで整理されたタスクリスト。',
+    prompt: `以下の商談メモから、次回までのアクションを抽出してください。
+
+【商談相手】<>
+【商談内容(箇条書きOK)】<>
+
+以下の表形式で整理:
+| 優先度 | アクション | 担当 | 期限 | 関連する人(社内/社外) |
+
+優先度はA(必須)/B(できれば)/Cで。
+最後に、自分が忘れがちなチェックポイントを3つ提案してください。`,
+    inputExample: '【相手】Aスーパー◯◯部長\n【内容】減塩シリーズ4SKU提案、サンプル要望、競合価格確認の宿題あり、再訪は来週',
+    outputExample: '| A | サンプル4SKU発送 | 自分 | 3/17 | 出荷担当 |\n| A | 競合価格調査 | 自分 | 3/19 | リサーチ部 |\n| B | 提案書アップデート | 自分 | 3/22 | - |\n…',
+    variations: ['「Slack投稿用テキスト」でチームへ共有','「リマインダー形式」で予定追加用に']
+  },
+  {
+    id: '020', emoji: '❓',
+    title: 'お客様質問想定',
+    desc: '商談で聞かれそうな質問を20個。事前準備で対応漏れをなくす。',
+    category: '商談前', tags: ['商談','準備'],
+    time: 5, stars: 2,
+    target: '提案商談を控えた営業',
+    effect: '商談中に「持ち帰り」を減らせる',
+    when: '本番商談の前夜・移動中、想定問答を頭に入れたいとき。',
+    image: '質問20個と回答方針、特に答えにくい質問のフラグつき。',
+    prompt: `以下の商談で、お客様から想定される質問を20個リストアップしてください。
+
+【商談相手】<役職・業態>
+【提案内容】<>
+【相手の立場で気になりそうな論点】<>
+
+各質問について:
+1. 質問内容
+2. なぜ聞かれそうか(背景)
+3. 回答方針(箇条書き)
+4. 答えにくさ度(★1〜3)
+
+質問のカテゴリを分散させて:
+- 商品スペックに関するもの
+- 価格・条件に関するもの
+- 物流・納品に関するもの
+- 販促・売場に関するもの
+- 自社との関係性に関するもの
+
+最後に、答えにくさ★3の質問への対応案を詳しく記述。`,
+    inputExample: '【相手】GMS本部バイヤー\n【提案】減塩4SKU新規導入\n【相手の論点】既存品との食い合い',
+    outputExample: '1. 既存減塩品との違いは?(★2)\n2. 価格はどう違う?(★1)\n3. 売れなかった場合の引き取りは?(★3)\n4. 棚はどこを想定?(★2)\n…\n【★3対応】返品条件は通常通り。ただし初回はトライアル期間を…',
+    variations: ['「★3を5個に絞って深く」で本番対策に','業態指定で精度UP']
+  }
+];
+
+// ============================================
+// STATE
+// ============================================
+const state = {
+  search: '',
+  category: 'all',
+  sort: 'number',
+  favs: new Set(),
+  views: {}
+};
+
+// localStorage helpers (graceful fail in artifact-like environments)
+const storage = {
+  get(key, fallback) {
+    try {
+      const v = localStorage.getItem(key);
+      return v ? JSON.parse(v) : fallback;
+    } catch { return fallback; }
+  },
+  set(key, val) {
+    try { localStorage.setItem(key, JSON.stringify(val)); } catch {}
+  }
+};
+
+// Hydrate state
+state.favs = new Set(storage.get('recipe_favs', []));
+state.views = storage.get('recipe_views', {});
+
+// ============================================
+// CATEGORIES
+// ============================================
+const CATEGORIES = [
+  { key: 'all',          label: 'すべて',       icon: '✨' },
+  { key: '商談前',        label: '商談前',       icon: '🏃' },
+  { key: '提案書作成',    label: '提案書作成',   icon: '👨‍💻' },
+  { key: 'メールを書く',  label: 'メールを書く', icon: '📧' },
+  { key: '分析したい',    label: '分析したい',   icon: '📊' },
+  { key: 'アイデアが欲しい', label: 'アイデアが欲しい', icon: '💡' },
+  { key: '会議後',        label: '会議後',       icon: '📝' },
+  { key: '困った時',      label: '困った時',     icon: '🤯' }
+];
+
+// ============================================
+// RENDER: CATEGORIES
+// ============================================
+function renderCategories() {
+  const row = document.getElementById('categoryRow');
+  row.innerHTML = CATEGORIES.map(c => {
+    const count = countForCategory(c.key);
+    return `
+      <button class="chip ${state.category === c.key ? 'active' : ''}" data-cat="${c.key}">
+        <span>${c.icon}</span>
+        <span>${c.label}</span>
+        <span class="chip-count">${count}</span>
+      </button>`;
+  }).join('');
+  row.querySelectorAll('.chip').forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.category = btn.dataset.cat;
+      renderCategories();
+      renderGrid();
+      document.getElementById('allSection').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  });
+}
+
+function countForCategory(key) {
+  if (key === 'all') return RECIPES.length;
+  if (key === 'fav') return state.favs.size;
+  if (key === 'beginner') return RECIPES.filter(r => r.tags.includes('初心者向け')).length;
+  return RECIPES.filter(r => r.category === key).length;
+}
+
+// ============================================
+// FILTERING & SORTING
+// ============================================
+function getFiltered() {
+  let list = RECIPES.slice();
+  // category
+  if (state.category === 'fav') {
+    list = list.filter(r => state.favs.has(r.id));
+  } else if (state.category === 'beginner') {
+    list = list.filter(r => r.tags.includes('初心者向け'));
+  } else if (state.category !== 'all') {
+    list = list.filter(r => r.category === state.category);
+  }
+  // search
+  if (state.search.trim()) {
+    const q = state.search.trim().toLowerCase();
+    list = list.filter(r => {
+      return (
+        r.title.toLowerCase().includes(q) ||
+        r.desc.toLowerCase().includes(q) ||
+        r.category.toLowerCase().includes(q) ||
+        r.tags.some(t => t.toLowerCase().includes(q))
+      );
+    });
+  }
+  // sort
+  if (state.sort === 'number') {
+    list.sort((a,b) => a.id.localeCompare(b.id));
+  } else if (state.sort === 'time') {
+    list.sort((a,b) => a.time - b.time);
+  } else if (state.sort === 'views') {
+    list.sort((a,b) => (state.views[b.id]||0) - (state.views[a.id]||0));
+  }
+  return list;
+}
+
+// ============================================
+// RENDER: FEATURED
+// ============================================
+function renderFeatured() {
+  // Top 3: 営業が毎日使うもの優先（メール・日報・議事録）
+  const recommendedFallback = ['003','018','008'];
+  const sorted = RECIPES.slice().sort((a,b) => (state.views[b.id]||0) - (state.views[a.id]||0));
+  let top3 = sorted.slice(0,3);
+  // if no views yet, use fallback
+  if (top3.every(r => !state.views[r.id])) {
+    top3 = recommendedFallback.map(id => RECIPES.find(r => r.id === id));
+  }
+  const grid = document.getElementById('featuredGrid');
+  const labels = ['🥇 まずはこれから', '👍 毎日使える', '⏱ 時短効果◎'];
+  grid.innerHTML = top3.map((r, i) => `
+    <button class="featured-card ${i===0?'big':''}" data-id="${r.id}">
+      <div class="featured-rank">${labels[i] || `おすすめ`} ・ No.${r.id}</div>
+      <div class="featured-emoji">${r.emoji}</div>
+      <h3 class="featured-title">${r.title}</h3>
+      <p class="featured-desc">${r.desc}</p>
+      <div class="featured-meta">
+        <span><b>⏱ ${r.time}分</b></span>
+        <span><b>${'★'.repeat(r.stars)}${'☆'.repeat(3-r.stars)}</b></span>
+        <span class="views">${state.views[r.id] ? `👁 ${state.views[r.id]}` : '👀 試した人多数'}</span>
+      </div>
+    </button>
+  `).join('');
+  grid.querySelectorAll('.featured-card').forEach(btn => {
+    btn.addEventListener('click', () => openModal(btn.dataset.id));
+  });
+}
+
+// ============================================
+// RENDER: GRID
+// ============================================
+function renderGrid() {
+  const list = getFiltered();
+  const grid = document.getElementById('recipeGrid');
+  const countEl = document.getElementById('resultCount');
+  const titleEl = document.getElementById('gridTitle');
+  const metaEl = document.getElementById('gridMeta');
+
+  // Update title based on filter
+  const catObj = CATEGORIES.find(c => c.key === state.category);
+  titleEl.textContent = state.category === 'all' ? 'すべてのレシピ' : `${catObj.icon} ${catObj.label}`;
+  metaEl.textContent = `全 ${list.length} 件`;
+  countEl.innerHTML = `<b>${list.length}</b> 件のレシピ${state.search ? ` ・「${state.search}」で検索中` : ''}`;
+
+  if (list.length === 0) {
+    grid.innerHTML = `
+      <div class="empty">
+        <div class="empty-emoji">🍳</div>
+        <div class="empty-title">レシピが見つかりませんでした</div>
+        <div>検索条件を変えるか、カテゴリを切り替えてみてください</div>
+      </div>`;
+    return;
+  }
+
+  grid.innerHTML = list.map(r => `
+    <button class="recipe-card" data-id="${r.id}">
+      <div class="recipe-top">
+        <span class="recipe-number">No.${r.id}</span>
+        <span class="fav-toggle ${state.favs.has(r.id)?'on':''}" data-fav="${r.id}" role="button" aria-label="お気に入り">
+          ${state.favs.has(r.id)?'♥':'♡'}
+        </span>
+      </div>
+      <div class="recipe-emoji">${r.emoji}</div>
+      <h3 class="recipe-title">${r.title}</h3>
+      <p class="recipe-desc">${r.desc}</p>
+      <div class="recipe-tags">
+        <span class="tag cat">${r.category}</span>
+        ${r.tags.slice(0,2).map(t => `<span class="tag">${t}</span>`).join('')}
+      </div>
+      <div class="recipe-bottom">
+        <span class="time">⏱ ${r.time}分</span>
+        <span class="stars">${'★'.repeat(r.stars)}${'☆'.repeat(3-r.stars)}</span>
+      </div>
+    </button>
+  `).join('');
+
+  grid.querySelectorAll('.recipe-card').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      if (e.target.closest('[data-fav]')) return;
+      openModal(btn.dataset.id);
+    });
+  });
+  grid.querySelectorAll('[data-fav]').forEach(el => {
+    el.addEventListener('click', (e) => {
+      e.stopPropagation();
+      toggleFav(el.dataset.fav);
+    });
+  });
+}
+
+// ============================================
+// FAVORITES
+// ============================================
+function toggleFav(id) {
+  if (state.favs.has(id)) {
+    state.favs.delete(id);
+    showToast('お気に入りから外しました');
+  } else {
+    state.favs.add(id);
+    showToast('♥ お気に入りに追加');
+  }
+  storage.set('recipe_favs', Array.from(state.favs));
+  updateFavBadge();
+  renderCategories();
+  renderGrid();
+}
+
+function updateFavBadge() {
+  const badge = document.getElementById('favBadge');
+  if (state.favs.size > 0) {
+    badge.textContent = state.favs.size;
+    badge.classList.add('active');
+  } else {
+    badge.classList.remove('active');
+  }
+}
+
+// ============================================
+// MODAL
+// ============================================
+function openModal(id) {
+  const r = RECIPES.find(x => x.id === id);
+  if (!r) return;
+
+  // count view
+  state.views[id] = (state.views[id]||0) + 1;
+  storage.set('recipe_views', state.views);
+
+  document.getElementById('mEmoji').textContent = r.emoji;
+  document.getElementById('mNumber').textContent = `Recipe No.${r.id}`;
+  document.getElementById('mTitle').textContent = r.title;
+
+  document.getElementById('mMeta').innerHTML = `
+    <span class="modal-meta-item">⏱ <b>${r.time}分</b></span>
+    <span class="modal-meta-item">難易度 <b>${'★'.repeat(r.stars)}${'☆'.repeat(3-r.stars)}</b></span>
+    <span class="modal-meta-item">📂 <b>${r.category}</b></span>
+    <span class="modal-meta-item">👥 <b>${r.target}</b></span>
+  `;
+
+  // Highlight variables in prompt (anything between < >)
+  const promptHTML = escapeHtml(r.prompt).replace(/&lt;([^&]+?)&gt;/g, '<span class="var">&lt;$1&gt;</span>');
+
+  document.getElementById('mBody').innerHTML = `
+    <!-- ① プロンプト（最初に・最大注目） -->
+    <div class="block block-prompt">
+      <div class="block-label">📋 これをコピーして、Copilotに貼り付けてください</div>
+      <div class="prompt-block">
+        <button class="copy-btn" id="copyBtn"><span>📋</span> コピー</button>
+        <div class="prompt-code">${promptHTML}</div>
+      </div>
+      <p class="prompt-hint">💡 <b>&lt; &gt;</b> の部分を、自分の状況に書き換えてからCopilotに送ってください。</p>
+    </div>
+
+    <!-- ② アクション CTA（コピーした後にすぐCopilotへ） -->
+    <div class="modal-actions">
+      <button class="cta-primary" id="copyAndOpenBtn">📋 コピーしてCopilotを開く</button>
+      <a href="https://m365.cloud.microsoft/chat" target="_blank" rel="noopener" class="cta-text">Copilotだけ開く ↗</a>
+    </div>
+
+    <!-- ③ サクッと分かる概要 -->
+    <div class="quick-summary">
+      <div class="qs-item"><span class="qs-label">こんな時に</span><span>${escapeHtml(r.when)}</span></div>
+      <div class="qs-item"><span class="qs-label">完成イメージ</span><span>${escapeHtml(r.image)}</span></div>
+    </div>
+
+    <!-- ④ 入力例・出力例（並列で見せる） -->
+    <div class="block">
+      <div class="block-label">入力例 と 出力例</div>
+      <div class="example-pair">
+        <div class="example-box">
+          <div class="example-label">📥 こう入れると</div>
+          ${escapeHtml(r.inputExample).replace(/\n/g, '<br>')}
+        </div>
+        <div class="example-box output">
+          <div class="example-label">📤 こう返ってくる</div>
+          ${escapeHtml(r.outputExample).replace(/\n/g, '<br>')}
+        </div>
+      </div>
+    </div>
+
+    <!-- ⑤ もっと使いこなす（折りたたみ） -->
+    <details class="more-details">
+      <summary class="more-details-summary">
+        <span>もっと使いこなすコツ・注意事項</span>
+        <span class="more-chevron">▾</span>
+      </summary>
+      <div class="more-details-body">
+        <div class="block">
+          <div class="block-label">アレンジ例</div>
+          <div class="block-body">
+            <ul>${r.variations.map(v => `<li>${escapeHtml(v)}</li>`).join('')}</ul>
+          </div>
+        </div>
+
+        <div class="block">
+          <div class="block-label">期待できる効果</div>
+          <div class="block-body">${escapeHtml(r.effect)}</div>
+        </div>
+
+        <div class="warning">
+          <span class="warning-icon">⚠️</span>
+          <span>
+            <b>個人情報・取引先名・機密情報は入力しないでください。</b><br>
+            AIの出力は下書きです。送信前に必ずご自身で確認を。
+          </span>
+        </div>
+      </div>
+    </details>
+  `;
+
+  document.getElementById('copyBtn').addEventListener('click', () => copyPrompt(r.prompt, false));
+  document.getElementById('copyAndOpenBtn').addEventListener('click', () => copyPrompt(r.prompt, true));
+  document.getElementById('modal').classList.add('open');
+  document.body.style.overflow = 'hidden';
+
+  // Re-render featured to reflect view count change
+  renderFeatured();
+}
+
+function closeModal() {
+  document.getElementById('modal').classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+function copyPrompt(text, andOpen) {
+  const finish = () => {
+    const btn = document.getElementById('copyBtn');
+    if (btn) {
+      btn.classList.add('copied');
+      btn.innerHTML = '<span>✓</span> コピー完了';
+      setTimeout(() => {
+        btn.classList.remove('copied');
+        btn.innerHTML = '<span>📋</span> コピー';
+      }, 2200);
+    }
+    showToast(andOpen ? '✓ コピーしました ・ Copilotを開きます' : '✓ プロンプトをコピーしました');
+    if (andOpen) {
+      setTimeout(() => {
+        window.open('https://m365.cloud.microsoft/chat', '_blank', 'noopener');
+      }, 400);
+    }
+  };
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(text).then(finish).catch(() => {
+      fallbackCopy(text); finish();
+    });
+  } else {
+    fallbackCopy(text); finish();
+  }
+}
+
+function fallbackCopy(text) {
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  ta.style.position = 'fixed'; ta.style.opacity = '0';
+  document.body.appendChild(ta);
+  ta.select();
+  try { document.execCommand('copy'); } catch {}
+  document.body.removeChild(ta);
+}
+
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, c => ({
+    '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+  })[c]);
+}
+
+// ============================================
+// TOAST
+// ============================================
+let toastTimer;
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2400);
+}
+
+// ============================================
+// SCROLL REVEAL
+// ============================================
+function initReveal() {
+  const els = document.querySelectorAll('.reveal');
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add('visible');
+        io.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
+  els.forEach(el => io.observe(el));
+}
+
+// ============================================
+// INIT
+// ============================================
+function init() {
+  // Render
+  renderCategories();
+  renderFeatured();
+  renderGrid();
+  updateFavBadge();
+  initReveal();
+
+  // Search
+  const searchInput = document.getElementById('search');
+  const searchClear = document.getElementById('searchClear');
+  searchInput.addEventListener('input', (e) => {
+    state.search = e.target.value;
+    searchClear.classList.toggle('show', state.search.length > 0);
+    renderGrid();
+  });
+  searchClear.addEventListener('click', () => {
+    searchInput.value = '';
+    state.search = '';
+    searchClear.classList.remove('show');
+    renderGrid();
+    searchInput.focus();
+  });
+
+  // Sort
+  document.querySelectorAll('.sort-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.sort-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      state.sort = btn.dataset.sort;
+      renderGrid();
+    });
+  });
+
+  // Modal close
+  document.getElementById('modalClose').addEventListener('click', closeModal);
+  document.getElementById('modal').addEventListener('click', (e) => {
+    if (e.target.id === 'modal') closeModal();
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') closeModal();
+  });
+
+  // Fav button in nav -> show favorites
+  document.getElementById('favBtn').addEventListener('click', () => {
+    state.category = 'fav';
+    renderCategories();
+    renderGrid();
+    document.getElementById('allSection').scrollIntoView({ behavior: 'smooth' });
+  });
+
+  // "First recipe" → open メール作成 modal directly
+  const firstRecipeBtn = document.getElementById('firstRecipeBtn');
+  if (firstRecipeBtn) {
+    firstRecipeBtn.addEventListener('click', () => openModal('003'));
+  }
+
+  // "はじめての方へ" → smooth scroll to onboarding section
+  const quickStartBtn = document.getElementById('quickStartBtn');
+  if (quickStartBtn) {
+    quickStartBtn.addEventListener('click', () => {
+      document.getElementById('onboardingSection').scrollIntoView({ behavior: 'smooth' });
+    });
+  }
+
+  // Nav scroll shadow
+  const nav = document.getElementById('nav');
+  window.addEventListener('scroll', () => {
+    nav.classList.toggle('scrolled', window.scrollY > 12);
+  }, { passive: true });
+}
+
+document.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>
